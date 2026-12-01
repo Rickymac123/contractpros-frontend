@@ -6,6 +6,7 @@ import AuthShell from "./AuthShell";
 import SocialButtons from "./SocialButtons";
 import styles from "./auth.module.css";
 import { authError } from "@/lib/auth-errors";
+import { signupAttribution } from "@/lib/marketing-attribution";
 
 type Role = "professional" | "company" | "agency";
 export default function SignupForm({ initialRole = "professional" }: { initialRole?: Role }) {
@@ -40,7 +41,7 @@ export default function SignupForm({ initialRole = "professional" }: { initialRo
     try {
       const response = await fetch(social ? "/api/social/complete" : "/api/register", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...profile, email: data.email.trim(), role, location: data.city.trim(), ...(social ? {} : { password }) }), signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({ ...profile, email: data.email.trim(), role, location: data.city.trim(), ...(social ? {} : { password }), ...signupAttribution() }), signal: AbortSignal.timeout(20000),
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) { setError(authError(result?.detail)); return; }
