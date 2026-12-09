@@ -1,5 +1,6 @@
 export type SearchableMatch = {
   score: number;
+  within_work_radius?: boolean | null;
   talent_name?: string | null; talent_profession?: string | null;
   talent_skills?: string | null; talent_bio?: string | null;
   talent_location?: string | null; talent_postcode?: string | null;
@@ -8,8 +9,8 @@ export type SearchableMatch = {
   talent_day_rate?: number | null; talent_hourly_rate?: number | null;
   talent_cv_url?: string | null;
 };
-export type MatchFilters = { query: string; location: string; industry: string; experience: string; ir35: string; rateType: string; maxRate: string; minScore: string; cvOnly: boolean };
-export const emptyMatchFilters: MatchFilters = {query:'',location:'',industry:'',experience:'',ir35:'',rateType:'day',maxRate:'',minScore:'0',cvOnly:false};
+export type MatchFilters = { query: string; location: string; industry: string; experience: string; ir35: string; rateType: string; maxRate: string; minScore: string; cvOnly: boolean; withinRadiusOnly: boolean };
+export const emptyMatchFilters: MatchFilters = {query:'',location:'',industry:'',experience:'',ir35:'',rateType:'day',maxRate:'',minScore:'0',cvOnly:false,withinRadiusOnly:false};
 const norm = (value: unknown) => String(value ?? '').trim().toLowerCase();
 const ranks: Record<string, number> = {'junior':1,'mid-level':2,'senior':3,'lead':4,'manager':5};
 export function filterMatches<T extends SearchableMatch>(items: T[], filters: MatchFilters): T[] {
@@ -21,6 +22,7 @@ export function filterMatches<T extends SearchableMatch>(items: T[], filters: Ma
   if (filters.industry && norm(item.talent_industry) !== norm(filters.industry)) return false;
   if (filters.experience && (ranks[norm(item.talent_experience_level)] ?? 0) < ranks[filters.experience]) return false;
   if (filters.ir35 && ![filters.ir35,'either'].includes(norm(item.talent_ir35_preference))) return false;
+  if (filters.withinRadiusOnly && item.within_work_radius !== true) return false;
   if (filters.cvOnly && !item.talent_cv_url) return false;
   if (item.score < Number(filters.minScore || 0)) return false;
   if (filters.maxRate.trim()) {
