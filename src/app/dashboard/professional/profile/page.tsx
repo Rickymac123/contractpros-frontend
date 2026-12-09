@@ -479,8 +479,8 @@ export default function ProfessionalProfilePage() {
         setError("HOURLY_RATE_MUST_BE_A_NUMBER");
         return;
       }
-      if (radius != null && Number.isNaN(radius)) {
-        setError("WORK_RADIUS_MILES_MUST_BE_A_NUMBER");
+      if (radius != null && (!Number.isInteger(radius) || radius < 0 || radius > 1000)) {
+        setError("Enter a whole work radius from 0 to 1000 miles, or leave it blank.");
         return;
       }
 
@@ -915,8 +915,9 @@ export default function ProfessionalProfilePage() {
                 />
               </Field>
 
-              <Field label="Work radius (miles)">
+              <Field label="Preferred work radius (straight-line miles)">
                 <input
+                  type="number" min="0" max="1000" step="1"
                   value={workRadiusMiles}
                   onChange={(e) => setWorkRadiusMiles(e.target.value)}
                   inputMode="numeric"
