@@ -16,7 +16,7 @@ const talentSchema = z
     role_title: z.string().trim().min(2, "Job title is required"),
     location: z.string().optional().or(z.literal("")).nullable(),
     postcode: z.string().min(2, "Postcode is required"),
-    work_radius_miles: z.coerce.number().nonnegative("Work radius must be positive").nullable().optional(),
+    work_radius_miles: z.coerce.number().int().min(0).max(1000).nullable().optional(),
 
     ir35_preference: z.enum(["inside", "outside", "either"]).optional().nullable(),
 
@@ -258,7 +258,7 @@ export default function NewTalentPage() {
             {/* Work radius */}
             <div className="space-y-1.5">
               <label className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-400">
-                Work radius (miles)
+                Preferred work radius (straight-line miles)
               </label>
               <input
                 type="number"

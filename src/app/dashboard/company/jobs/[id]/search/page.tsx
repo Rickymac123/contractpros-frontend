@@ -10,6 +10,9 @@ type MatchItem = {
   talent_skills?: string | null;
   talent_id: number;
   score: number;
+  distance_miles?: number | null;
+  within_work_radius?: boolean | null;
+  radius_status?: string;
   match_reasons?: string[];
 
   talent_name?: string | null;
@@ -216,10 +219,11 @@ export default function CompanyJobMatchesPage() {
           <label className="text-sm">Minimum criteria match<select className="mt-1 block w-full rounded-lg border border-neutral-700 bg-neutral-900 p-2" value={filters.minScore} onChange={e=>setFilter('minScore',e.target.value)}>{['0','25','50','75'].map(v=><option key={v} value={v}>{v}%</option>)}</select></label>
           <label className="text-sm">Rate basis<select className="mt-1 block w-full rounded-lg border border-neutral-700 bg-neutral-900 p-2" value={filters.rateType} onChange={e=>setFilter('rateType',e.target.value)}><option value="day">Per day</option><option value="hour">Per hour</option></select></label>
           <label className="text-sm">Maximum rate in GBP<input type="number" min="0" step="0.01" className="mt-1 block w-full rounded-lg border border-neutral-700 bg-neutral-900 p-2" value={filters.maxRate} onChange={e=>setFilter('maxRate',e.target.value)} /></label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={filters.withinRadiusOnly} onChange={e=>setFilter("withinRadiusOnly",e.target.checked)} />Within professional’s work radius only</label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={filters.cvOnly} onChange={e=>setFilter('cvOnly',e.target.checked)} />CV uploaded only</label>
         </div>
         <div className="flex flex-wrap justify-between gap-3"><p role="status" className="text-sm text-neutral-300">Showing {sortedItems.length} of {items.length} eligible professionals</p><button onClick={()=>setFilters({...emptyMatchFilters})} className="rounded-lg border border-neutral-700 px-3 py-2 text-sm">Clear filters</button></div>
-        <p className="text-xs text-neutral-400">The percentage measures supplied job criteria, not a hiring recommendation. Missing information earns no match. Qualifications are profile claims unless marked verified. Location is a text match; travel distance is not calculated. Confirm suitability and availability before agreeing work.</p>
+        <p className="text-xs text-neutral-400">The percentage measures supplied job criteria, not a hiring recommendation. Missing information earns no match. Qualifications are profile claims unless marked verified. Work radius uses approximate straight-line distance between postcodes, not driving distance. Missing postcodes or unavailable lookups are never treated as within radius. Confirm suitability and availability before agreeing work.</p>
       </section>}
 
       {!loading && !error && (
@@ -453,11 +457,15 @@ function MatchCard({
                   item.talent_location,
                   item.talent_postcode,
                   item.talent_work_radius_miles != null
-                    ? `${item.talent_work_radius_miles}mi radius`
+                    ? `${item.talent_work_radius_miles}mi preferred radius`
                     : null,
                 ]
                   .filter(Boolean)
                   .join(" • ") || "Location not set"}
+                <span className="mt-2 block text-sm" data-testid="work-radius-status">
+                  {item.radius_status === "within" ? "Within preferred work radius" : item.radius_status === "outside" ? "Outside preferred work radius" : item.radius_status === "not_set" ? "Work radius not set" : "Distance unavailable — check postcodes"}
+                  {item.distance_miles != null && ` · approximately ${item.distance_miles} miles straight-line`}
+                </span>
               </div>
             </div>
           </div>
