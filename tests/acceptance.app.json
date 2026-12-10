@@ -1,0 +1,1 @@
+{"command": ["/usr/bin/python3", "tests/acceptance-server.py"], "url": "http://127.0.0.1:38765"}

@@ -22,6 +22,16 @@ async function check(){
  context.navigator.globalPrivacyControl=true;assert.deepEqual(read(),{marketing_consent:false});context.window.MiaAnalytics.consent(true);assert.equal(jar.size,0);
  context.navigator.globalPrivacyControl=false;context.navigator.doNotTrack='1';context.window.MiaAnalytics.consent(true);assert.equal(jar.size,0);assert.deepEqual(read(),{marketing_consent:false});
  context.navigator.doNotTrack='0';context.window.MiaAnalytics.consent(true);storage.set(choice,JSON.stringify({yes:true,at:Date.now()-31*86400000}));assert.deepEqual(read(),{marketing_consent:false});
- console.log('PASS: initial opt-out, consent, withdrawal, first touch, approved campaign codes, ambiguous query rejection, consent lifetime, GPC/DNT and signup payload.');
+ for(const campaign of ['cp-contractor-introduction-v1','cp-business-introduction-v1']) {
+ context.window.MiaAnalytics.consent(false);
+ context.location.href='https://www.contractpros.co.uk/?utm_source=mia&utm_medium=email&utm_campaign='+campaign+'&utm_content=introduction';
+ assert.deepEqual(read(),{marketing_consent:false});
+ context.window.MiaAnalytics.consent(true);
+ assert.deepEqual(read(),{marketing_consent:true,marketing_campaign:campaign});
+ context.location.href='https://www.contractpros.co.uk/register';
+ assert.equal(read().marketing_campaign,campaign,'retained on signup navigation');
+ context.window.MiaAnalytics.consent(false); assert.deepEqual(read(),{marketing_consent:false});
+}
+console.log('PASS: initial opt-out, consent, withdrawal, first touch, approved campaign codes, ambiguous query rejection, consent lifetime, GPC/DNT and signup payload.');
 }
 check().catch(e=>{console.error(e);process.exitCode=1;});
