@@ -16,4 +16,10 @@ async function proxy(req:NextRequest,ctx:{params:Promise<{path?:string[]}>}){
   return NextResponse.json(await response.json(),{status:response.status});
  }catch{return NextResponse.json({detail:'Unable to confirm the result. Reload before trying again.'},{status:503});}
 }
-export const GET=proxy;export const POST=proxy;export const PUT=proxy;export const PATCH=proxy;
+async function privateProxy(req:NextRequest,ctx:{params:Promise<{path?:string[]}>}){
+ const response=await proxy(req,ctx);
+ response.headers.set('Cache-Control','no-store, no-cache');
+ response.headers.set('Referrer-Policy','no-referrer');
+ return response;
+}
+export const GET=privateProxy;export const POST=privateProxy;export const PUT=privateProxy;export const PATCH=privateProxy;
